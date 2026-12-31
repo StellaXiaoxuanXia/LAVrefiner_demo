@@ -1,8 +1,8 @@
-# LAVrefiner software testing example
+# LAVrefiner software testing example v2
 
-Please download the complete test package from [Releases](https://github.com/StellaXiaoxuanXia/LAVrefiner_demo/releases/tag/v1), extract it, and follow the instructions below. Run all commands from the extracted package directory.
+**[Download the complete demo v2 ZIP](https://github.com/StellaXiaoxuanXia/LAVrefiner_demo/releases/download/v2/demo_resources_chr1_10_linux_x86_64_v2.zip)** · Linux x86-64 · 670 MiB · [SHA256SUMS](https://github.com/StellaXiaoxuanXia/LAVrefiner_demo/releases/download/v2/SHA256SUMS) · [Release notes](https://github.com/StellaXiaoxuanXia/LAVrefiner_demo/releases/tag/v2)
 
-This package provides example data and scripts for testing LAVrefiner and its downstream heritability estimation workflow. It uses variants from variable number tandem repeat (VNTR) regions on chromosomes 1–10 and expression phenotypes on chromosome 1. The package includes input data, LAVrefiner source code, analysis scripts, and PLINK/GCTA executables. 
+This example runs LAVrefiner v0.4.0 and estimates heritability using variants in variable number tandem repeat (VNTR) regions on chromosomes 1–10 and expression phenotypes on chromosome 1. It retains the [v1 example](https://github.com/StellaXiaoxuanXia/LAVrefiner_demo/releases/tag/v1) inputs, downstream tools and analysis parameters. The v1 reference outputs apply to LAVrefiner v0.3.1. For the study workflow, see [manuscript-v0.3.0](https://github.com/StellaXiaoxuanXia/LAVrefiner/tree/manuscript-v0.3.0).
 
 The input variants are provided in `inputs/LAV_VNTR.chr1_10.vcf.gz`.
 
@@ -10,29 +10,27 @@ The analysis compares four genetic relationship matrix (GRM) models: LAV, rLAV+n
 
 ## Requirements
 
-- Linux x86-64 with Bash and Conda or Miniforge.
-- Python 3.12, LAVrefiner 0.3.1 and MAFFT; installation commands are provided below.
+- Linux x86-64 with glibc 2.17 or later, Bash and Conda or Miniforge.
+- Python 3.12 for the reference environment. The supplied LAVrefiner 0.4.0 wheel requires Python 3.12 or later and includes MAFFT 7.526.
 - Recommended resources: 4 CPU cores, 16 GiB RAM and at least 10 GiB of free disk space for the environment and analysis outputs.
 
-PLINK 1.9.0-b.7.7 and GCTA 1.94.4 are included in `bin/`. The pipeline always uses these package-local executables through absolute paths resolved from the package directory. LAVrefiner and MAFFT are used from the activated Conda environment. Tool versions and binary SHA256 values are recorded in [tool_manifest.json](tool_manifest.json).
+PLINK 1.9.0-b.7.7 and GCTA 1.94.4 are included in `bin/`. The demo uses these executables and the MAFFT launcher included in the wheel. Tool versions and SHA-256 checksums are recorded in [tool_manifest.json](tool_manifest.json).
 
-Runtime depends on the available CPUs, storage and parallelism. The first run also builds a TR database index. A runtime estimate for the bundled Linux executables has not been established.
+Runtime depends on the available CPUs, storage and parallelism. The first run also builds a TR database index. Allow about an hour for the full example on four CPU cores. The reference run took about 55 minutes including setup.
 
 ## Installation
 
-Extract the package and enter its root directory:
+Download the ZIP and `SHA256SUMS` to the same directory. Verify the archive, then extract it into a fresh directory.
 
 ```bash
-cd demo_resources_chr1_10_linux_x86_64
-
-conda create -n LAVrefiner python=3.12
-conda activate LAVrefiner
-
-cd LAVrefiner
-pip install .
-cd ..
-
-conda install conda-forge::mafft
+sha256sum -c SHA256SUMS
+unzip demo_resources_chr1_10_linux_x86_64_v2.zip
+cd demo_resources_chr1_10_linux_x86_64_v2
+sha256sum -c checksums.sha256
+conda create -n lavrefiner-demo-v2 python=3.12 -y
+conda activate lavrefiner-demo-v2
+python -m pip install ./wheel/lavrefiner-0.4.0-py3-none-manylinux_2_17_x86_64.whl
+lavrefiner --version
 ```
 
 ## Run the analysis
@@ -64,7 +62,22 @@ The pipeline performs the following steps:
 
 The combined model removes an rLAV or nLAV when its maximum r² with VNTR CN exceeds 0.05 within a ±1,000,000 bp window. GRM construction uses variant-mean imputation, excludes zero-variance variants, and standardizes with `ddof=1` before calculating `G = Z @ Z.T / P`.
 
+## Resuming the demo
+
+Rerun the same command to resume. Keep inputs unchanged during a run. If you replace files or change the environment, use a fresh extraction or restart from the earliest affected step with `--force`.
+
+For example, to rebuild refinement and dosage and then rerun the remaining steps, use
+
+```bash
+python run_pipeline.py --from-step 01 --to-step 01 --force
+python run_pipeline.py --from-step 02
+```
+
+Allow extra disk space for previous outputs in `work/previous_*/` and `results/previous_reml_*/`. Protect these directories in the same way as the original files.
+
 ## Results
+
+Inspect the logs in `work/01_lavrefiner/` for input and genotype warnings. The detailed log `pipeline_error.log` is created when warnings or errors occur. Check completion of all six steps before interpreting the results.
 
 | Output | Contents |
 |---|---|
@@ -75,7 +88,7 @@ The combined model removes an rLAV or nLAV when its maximum r² with VNTR CN exc
 
 Compare the generated counts and estimates with [EXPECTED_OUTPUT.md](EXPECTED_OUTPUT.md). Some phenotypes do not yield valid REML estimates because of variance-component constraints; the reference lists the expected valid-fit counts for each model.
 
-Two warnings are expected for this dataset:
+The [reference run](EXPECTED_OUTPUT.md#2-refinement-and-dosage) explains the input normalization warning.
 
 - PLINK may report multiple variants at the same position because distinct LAVs can share a genomic position.
 - LAVrefiner may retain complex LAVs as nLAV rather than include them in rLAV refinement.
@@ -83,7 +96,7 @@ Two warnings are expected for this dataset:
 ## Package contents
 
 ```text
-demo_resources_chr1_10_linux_x86_64/
+demo_resources_chr1_10_linux_x86_64_v2/
 ├── bin/
 │   ├── plink
 │   └── gcta64
@@ -92,12 +105,8 @@ demo_resources_chr1_10_linux_x86_64/
 │   ├── phenotype_chr1.tsv
 │   ├── discrete_covar.txt
 │   └── quantitative_qcovar.txt
-├── LAVrefiner/
-│   ├── LAVrefiner/
-│   ├── LICENSE
-│   ├── README.md
-│   ├── requirements.txt
-│   └── setup.py
+├── wheel/
+│   └── lavrefiner-0.4.0-py3-none-manylinux_2_17_x86_64.whl
 ├── pipeline/
 │   ├── 00_check_env.sh
 │   ├── 01_run_lavrefiner.sh
@@ -111,6 +120,9 @@ demo_resources_chr1_10_linux_x86_64/
 ├── run_pipeline.py
 ├── README.md
 ├── EXPECTED_OUTPUT.md
+├── LICENSE
+├── THIRD_PARTY_NOTICES.md
+├── licenses/
 ├── tool_manifest.json
 └── checksums.sha256
 ```
@@ -130,3 +142,7 @@ If executable permissions were lost during extraction, restore them with:
 ```bash
 chmod +x bin/plink bin/gcta64 pipeline/*.sh
 ```
+
+## License and data sources
+
+The original demo scripts are available under the [MIT license](LICENSE). See [software licenses and data sources](THIRD_PARTY_NOTICES.md) for the bundled tools and example data.

@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "package": "demo_resources_chr1_10_linux_x86_64",
+  "package": "demo_resources_chr1_10_linux_x86_64_v2",
   "paths_relative_to": "package root",
   "required_binary_platform": "Linux x86-64",
   "tools": {
@@ -19,26 +19,26 @@
       "version_evidence": "Original release version record; bundled binary SHA256 verified."
     },
     "lavrefiner": {
-      "version": "0.3.1",
-      "source": "package-local source installation",
-      "source_path": "LAVrefiner",
+      "version": "0.4.0",
+      "source": "wheel",
+      "path": "wheel/lavrefiner-0.4.0-py3-none-manylinux_2_17_x86_64.whl",
+      "sha256": "15bdffd33e341190e2609bb1c7baded0b87e6d4c0d53372569ed761bb9864921",
       "install_commands_from_package_root": [
-        "cd LAVrefiner",
-        "pip install .",
-        "cd .."
+        "python -m pip install ./wheel/lavrefiner-0.4.0-py3-none-manylinux_2_17_x86_64.whl"
       ],
       "command": "lavrefiner",
-      "runtime_source": "activated Conda environment",
-      "version_sources": [
-        "LAVrefiner/setup.py",
-        "LAVrefiner/LAVrefiner/cli.py"
-      ]
+      "requires_python": ">=3.12"
     },
     "mafft": {
-      "source": "activated Conda environment",
-      "command": "mafft",
-      "install_command": "conda install conda-forge::mafft",
-      "reference_version": "7.526"
+      "version": "7.526",
+      "source": "LAVrefiner wheel for Linux x86-64",
+      "portable_archive": "mafft-7.526-linux.tgz",
+      "portable_sha256": "bf59d016f1b2030bc7fc83b7715ae1f0823570de3bd059c26eb522a72f9c2952",
+      "c_executables": "conda-forge/linux-64/mafft-7.526-h4bc722e_0.conda",
+      "conda_sha256": "e307b4d817c5f1d1173896d8d54b1b11761b0fc7889bf618ff59dd6407b11d36",
+      "notices_in_wheel": "LAVrefiner/vendor/mafft/MAFFT-NOTICES.txt",
+      "reference_version": "7.526",
+      "command": "LAVrefiner selects the packaged launcher by absolute path"
     }
   },
   "analysis_design": {
@@ -54,23 +54,15 @@
       "bin",
       "inputs",
       "phenotype",
-      "LAVrefiner",
+      "wheel",
       "pipeline",
       "run_pipeline.py",
       "README.md",
       "EXPECTED_OUTPUT.md",
-      "tool_manifest.json"
-    ],
-    "exclude": [
-      "checksums.sha256",
-      "work/",
-      "results/",
-      "**/__pycache__/",
-      "*.pyc",
-      ".DS_Store",
-      "*.memory_index.v2.pkl",
-      "temporary files",
-      "private sample ID mappings"
+      "tool_manifest.json",
+      "LICENSE",
+      "THIRD_PARTY_NOTICES.md",
+      "licenses"
     ]
   },
   "bundled_tool_validation": {
