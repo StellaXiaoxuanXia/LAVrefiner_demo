@@ -22,7 +22,7 @@
       "version": "0.4.0",
       "source": "wheel",
       "path": "wheel/lavrefiner-0.4.0-py3-none-manylinux_2_17_x86_64.whl",
-      "sha256": "15bdffd33e341190e2609bb1c7baded0b87e6d4c0d53372569ed761bb9864921",
+      "sha256": "c742b872a20965cb2e6f170a66529e9f554491f8ce78d8a1a07ff1752d3092d8",
       "install_commands_from_package_root": [
         "python -m pip install ./wheel/lavrefiner-0.4.0-py3-none-manylinux_2_17_x86_64.whl"
       ],
